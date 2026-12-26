@@ -1,6 +1,6 @@
 
 #ifdef ENABLE_DOCK
-	#define VER		"0_32_21q"
+	#define VER		"0_32_21m"
 #else
 	#ifdef VERSION_STRING
 		#define VER     " "VERSION_STRING
