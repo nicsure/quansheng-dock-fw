@@ -42,6 +42,9 @@
 	#include "sram-overlay.h"
 #endif
 
+#ifdef ENABLE_MORSE
+	#include "app/morse.h"
+#endif
 #ifdef ENABLE_DOCK
 	#include "audio.h"
 	#include "driver/keyboard.h"
@@ -1095,6 +1098,13 @@ void UART_HandleCommand(void)
 			break;
 #endif
 
+#ifdef ENABLE_MORSE
+		case 0x0890: // timed Morse transmission, carried out by the main loop
+			memcpy(&gMorseRequest, UART_Command.Buffer + sizeof(Header_t), sizeof(gMorseRequest));
+			gMorseRequested = UART_Command.Header.Size == sizeof(gMorseRequest);
+			break;
+#endif
+
 #ifdef ENABLE_DOCK
 		case 0x0801: // simulate key press
 			CMD_0801(UART_Command.Buffer);
@@ -1138,3 +1148,20 @@ void UART_HandleCommand(void)
 
 	}
 }
+
+#ifdef ENABLE_MORSE
+void UART_RunMorse(void)
+{
+	struct {
+		Header_t Header;
+		uint8_t  Result;
+		uint8_t  Padding;
+		uint16_t Milliseconds;
+	} Reply = {0};
+
+	Reply.Header.ID   = 0x0990;
+	Reply.Header.Size = 4;
+	Reply.Result      = MORSE_Transmit(&Reply.Milliseconds);
+	SendReply(&Reply, sizeof(Reply));
+}
+#endif
