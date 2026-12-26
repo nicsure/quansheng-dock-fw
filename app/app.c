@@ -25,6 +25,9 @@
 	#include "app/aircopy.h"
 #endif
 #include "app/app.h"
+#ifdef ENABLE_MORSE
+	#include "app/morse.h"
+#endif
 #include "app/chFrScanner.h"
 #include "app/dtmf.h"
 #ifdef ENABLE_FLASHLIGHT
@@ -1132,6 +1135,10 @@ void APP_TimeSlice10ms(void)
 		UART_HandleCommand();
 		__enable_irq();
 	}
+	#ifdef ENABLE_MORSE
+		if (gMorseRequested)
+			UART_RunMorse();
+	#endif
 #endif
 
 	if (gReducedService)

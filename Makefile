@@ -5,7 +5,7 @@
 
 # ---- STOCK QUANSHENG FERATURES ----
 ENABLE_UART                   ?= 1
-ENABLE_AIRCOPY                ?= 1
+ENABLE_AIRCOPY                ?= 0
 ENABLE_FMRADIO                ?= 1
 ENABLE_NOAA                   ?= 0
 ENABLE_VOICE                  ?= 0
@@ -41,6 +41,7 @@ ENABLE_BYP_RAW_DEMODULATORS   ?= 1
 ENABLE_BLMIN_TMP_OFF          ?= 0
 ENABLE_SCAN_RANGES            ?= 1
 ENABLE_DOCK                   ?= 1
+ENABLE_MORSE                  ?= 1
 
 # ---- DEBUGGING ----
 ENABLE_AM_FIX_SHOW_DATA       ?= 0
@@ -110,6 +111,9 @@ endif
 
 # Main
 OBJS += app/action.o
+ifeq ($(ENABLE_MORSE),1)
+	OBJS += app/morse.o
+endif
 ifeq ($(ENABLE_AIRCOPY),1)
 	OBJS += app/aircopy.o
 endif
@@ -252,6 +256,9 @@ CFLAGS += -Wextra
 CFLAGS += -DPRINTF_INCLUDE_CONFIG_H
 CFLAGS += -DAUTHOR_STRING=\"$(AUTHOR_STRING)\" -DVERSION_STRING=\"$(VERSION_STRING)\"
 
+ifeq ($(ENABLE_MORSE),1)
+	CFLAGS += -DENABLE_MORSE
+endif
 ifeq ($(ENABLE_DOCK),1)
 	CFLAGS += -DENABLE_DOCK
 endif
